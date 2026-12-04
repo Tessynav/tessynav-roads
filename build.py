@@ -213,7 +213,12 @@ class Roads(osmium.SimpleHandler):
             self.rail_way(w, t, RAIL[rw])
             return
         hw = t.get('highway')
-        if not hw or t.get('area') == 'yes':
+        if not hw:
+            return
+        if t.get('area') == 'yes':
+            # Explicitly mapped paved, ground-level vehicle areas only.
+            if hw in CLS and t.get('surface') in ('asphalt', 'concrete', 'paving_stones') and t.get('bridge', 'no') == 'no' and t.get('tunnel', 'no') == 'no' and t.get('covered', 'no') != 'yes' and t.get('layer', '0') == '0':
+                self.parking(w, t, fuel=True)
             return
         if hw not in CLS and hw not in LINKS:
             return
