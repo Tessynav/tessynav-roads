@@ -359,6 +359,16 @@ def cells_of(flat):
     return out
 
 
+def polygon_cells(flat):
+    """Conservative coverage of a polygon, including cells wholly inside it.
+    The renderer clips actual geometry; bbox coverage never creates pavement."""
+    if len(flat) < 6:
+        return set()
+    x0, y0 = cell(min(flat[::2]), min(flat[1::2]))
+    x1, y1 = cell(max(flat[::2]), max(flat[1::2]))
+    return {(x, y) for x in range(x0, x1 + 1) for y in range(y0, y1 + 1)}
+
+
 def run(cmd):
     print('+', ' '.join(cmd), flush=True)
     subprocess.run(cmd, check=True)
@@ -499,8 +509,7 @@ def build(cfg):
                     P['_rg'].add(rg[0])
                     P['rg'].append(rg)
         for pk in h.parks:
-            ring = pk[1] + pk[1][:2]
-            for cx, cy in cells_of(ring):
+            for cx, cy in polygon_cells(pk[1]):
                 P = pack((cx // PACK, cy // PACK))
                 if pk[0] not in P['_pk']:
                     P['_pk'].add(pk[0])
