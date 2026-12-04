@@ -176,7 +176,12 @@ class Roads(osmium.SimpleHandler):
                 for lng, lat in pts[:-1]:
                     flat += [round(lng, 6), round(lat, 6)]
                 rid = -(a.orig_id() * 10 + min(k, 9))   # (negative: never the same as a way's id)
-                self.parks.append([rid, flat, 'f'] if am == 'fuel' else [rid, flat])
+                holes = []
+                for inner in a.inner_rings(ring):
+                    ipts = [(nd.lon, nd.lat) for nd in inner]
+                    if len(ipts) >= 4 and ipts[0] == ipts[-1]:
+                        holes.append([round(v, 6) for pt in ipts[:-1] for v in pt])
+                self.parks.append([rid, flat, 'f' if am == 'fuel' else '', holes])
         except osmium.InvalidLocationError:
             return
 
