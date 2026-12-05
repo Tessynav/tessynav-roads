@@ -1,0 +1,25 @@
+name: Parking development validation
+on:
+  push:
+    branches: [experiment/v2-parking-coverage]
+permissions:
+  contents: read
+jobs:
+  coverage:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate polygon coverage
+        run: |
+          python3 -m py_compile build.py
+          python3 - <<'PY'
+          import ast, math
+          tree = ast.parse(open('build.py').read())
+          fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == 'polygon_cells')
+          ns = {'cell': lambda x,y: (math.floor(x),math.floor(y))}
+          exec(compile(ast.Module(body=[fn],type_ignores=[]),'build.py','exec'),ns)
+          f = ns['polygon_cells']
+          assert f([0.1,0.1,3.9,0.1,3.9,3.9,0.1,3.9]) == {(x,y) for x in range(4) for y in range(4)}
+          assert f([]) == set()
+          print('Interior coverage passed')
+          PY
