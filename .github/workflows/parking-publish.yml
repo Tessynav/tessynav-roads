@@ -1,0 +1,33 @@
+name: Publish parking preview
+on:
+  push:
+    branches: [experiment/v2-parking-coverage]
+    paths: ['.github/workflows/parking-publish.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: parking-development-tiles
+          run-id: 47455074105
+          github-token: ${{ github.token }}
+          path: preview
+      - uses: actions/checkout@v4
+        with:
+          path: repo
+      - name: Publish isolated preview data
+        run: |
+          test -s preview/index.json
+          test -n "$(find preview/p -name '*.json' -print -quit)"
+          cd repo
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch --orphan preview-parking-data
+          cp -a ../preview/. .
+          git add -A
+          git commit -m 'Publish validated Montreal parking preview'
+          git push origin HEAD:refs/heads/preview-parking-data
