@@ -1,0 +1,43 @@
+name: Parking development map build
+on:
+  push:
+    branches: [experiment/v2-parking-coverage]
+    paths: ['build.py', '.github/workflows/parking-build.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install map tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y osmium-tool
+          python3 -m pip install osmium
+      - name: Build Montreal and South Shore preview
+        run: |
+          python3 - <<'PY'
+          import json, build
+          cfg=json.load(open('regions.json'))
+          cfg['regions']=[{'name':'Montreal development preview','source':'quebec','bbox':[-74.0,45.35,-73.35,45.75]}]
+          build.download(cfg)
+          build.build(cfg)
+          PY
+      - name: Check generated parking records
+        run: |
+          python3 - <<'PY'
+          import glob,json
+          files=glob.glob('out/p/*.json')
+          assert files
+          parks={p[0]:p for f in files for p in json.load(open(f)).get('pk',[])}
+          assert parks
+          print(len(files),'packs;',len(parks),'parking polygons;',sum(bool(p[4]) for p in parks.values() if len(p)>4),'with islands')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: parking-development-tiles
+          path: out/
+          retention-days: 3
+          if-no-files-found: error
