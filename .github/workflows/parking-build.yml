@@ -22,7 +22,21 @@ jobs:
           import json, build
           cfg=json.load(open('regions.json'))
           cfg['regions']=[{'name':'Montreal development preview','source':'quebec','bbox':[-74.0,45.35,-73.35,45.75]}]
-          build.download(cfg)
+          import os, subprocess
+          os.makedirs(build.DATA,exist_ok=True)
+          dst=os.path.join(build.DATA,'quebec.osm.pbf')
+          # Alternative regional extract from the same OSM dataset.
+          urls=[cfg['sources']['quebec'], 'https://download.bbbike.org/osm/bbbike/Montreal/Montreal.osm.pbf']
+          for url in urls:
+              try:
+                  subprocess.run(['curl','-4','-fL','--connect-timeout','15','--max-time','900','--retry','1','-o',dst,url],check=True)
+                  subprocess.run(['osmium','fileinfo',dst],check=True)
+                  print('Source:',url,flush=True)
+                  break
+              except subprocess.CalledProcessError:
+                  if os.path.exists(dst): os.remove(dst)
+          else:
+              raise RuntimeError('Both OSM extract providers unavailable')
           build.build(cfg)
           PY
       - name: Check generated parking records
