@@ -1,46 +1,46 @@
-Road signs 2026-12-14
-Rows read: 277679
-Poles kept: 33523 in 353 areas
+Road signs 2026-12-15
+Rows read: 277671
+Poles kept: 33527 in 353 areas
 
 Signs kept by kind:
-  s 17057
-  S4 9662
+  s 17067
+  S4 9672
   v30 7023
-  k 2328
+  k 2323
   e 2081
-  v40 1895
+  v40 1893
   v50 791
-  u 623
+  u 621
   l 279
   y 207
   v10 163
-  r 103
+  r 102
   v20 50
   v60 41
   v70 11
 
 Skipped:
-  cancelled 25832
-  not in place (Enlevé) 24740
+  cancelled 25812
+  not in place (Enlevé) 24752
   not in place (Archive) 13666
-  not in place (En conception) 9515
-  off the street 2704
+  not in place (En conception) 9530
+  off the street 2701
 
 Status values (DESCRIPTION_REP):
-  Réel 220479
-  Enlevé 31360
+  Réel 220444
+  Enlevé 31372
   Archive 15975
-  En conception 9865
+  En conception 9880
 
-Mapillary: 594 areas; asked 0 now (0 answered, 0 failed), 0 still to ask; 3417 signs added
+Mapillary: 594 areas; asked 0 now (0 answered, 0 failed), 0 still to ask; 3421 signs added
   s 1542
   v50 316
   u 313
   y 291
   e 281
+  v40 190
   v30 190
-  v40 189
-  k 125
+  k 128
   v70 44
   v100 44
   l 36
