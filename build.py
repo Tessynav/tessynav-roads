@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""TessyNav road tiles builder v13 (v13: driveways kept, drawn narrow; parking lots and gas stations mapped as multipolygons; v12: gas station grounds paved, as lots with no painted spaces; v11: v11: lane arrows (turn:lanes) as an extra last field of road and bridge records; v10: highway exits, for the green exit signs; v9: v9: whole provinces as a grid of regions, tiles written region by region and merged at the borders; v8: schools, for school zone alerts; v3: parking lots, aisles, yield signs; v4: traffic lights; v5: REM at ground level;
+"""TessyNav road tiles builder v14 (v14: an empty pack file for tiles with no roads next to ones with roads, so the app never gets a 404; v13: driveways kept, drawn narrow; parking lots and gas stations mapped as multipolygons; v12: gas station grounds paved, as lots with no painted spaces; v11: v11: lane arrows (turn:lanes) as an extra last field of road and bridge records; v10: highway exits, for the green exit signs; v9: v9: whole provinces as a grid of regions, tiles written region by region and merged at the borders; v8: schools, for school zone alerts; v3: parking lots, aisles, yield signs; v4: traffic lights; v5: REM at ground level;
 v6: speed limits (OpenStreetMap maxspeed, km/h) as the last field of every road and bridge record, 0 = not recorded;
 v7: railway level crossings as marks ('r'), and out/radars.json: Transports Quebec's photo radars and red-light cameras)
 
@@ -37,6 +37,7 @@ import osmium
 R3T = 0.005          # road cell size in degrees (same as R3T in roads.js)
 PACK = 4             # cells per pack side
 PAD = 0.03           # extra margin when cutting a region, so roads at the edge are complete
+EMPTY_RING = 2       # (v14) empty packs are written this many packs around every pack with roads
 CLS = {'motorway': 'motorway', 'trunk': 'trunk', 'primary': 'primary', 'secondary': 'secondary',
        'tertiary': 'tertiary', 'unclassified': 'minor', 'residential': 'minor',
        'living_street': 'minor', 'service': 'service'}
@@ -508,9 +509,29 @@ def build(cfg):
         flush()
         print('  region %d of %d done, tiles so far: %d' % (ri + 1, len(regs), len(written)), flush=True)
 
+    # (v14) an empty pack for every tile with no roads (open river, lakes) within EMPTY_RING packs of one with roads,
+    # inside the regions: the app asks for the packs around the car, and a missing file was a 404 in the console.
+    # Only near roads, so the empty forest and the open gulf (which nobody drives to) add no files.
+    d = R3T * PACK
+    boxes = [r['bbox'] for r in cfg['regions']]
+    empty = set()
+    for (px, py) in written:
+        for dx in range(-EMPTY_RING, EMPTY_RING + 1):
+            for dy in range(-EMPTY_RING, EMPTY_RING + 1):
+                k = (px + dx, py + dy)
+                if k in written or k in empty:
+                    continue
+                if any(k[0] * d >= b[0] - d and (k[0] + 1) * d <= b[2] + d and k[1] * d >= b[1] - d and (k[1] + 1) * d <= b[3] + d for b in boxes):
+                    empty.add(k)
+    blank = json.dumps({'w': [], 'n': [], 'c': {}, 'b': [], 'cb': {}, 'pk': [], 'rg': [], 'sc': [], 'x': []}, separators=(',', ':'))
+    for (px, py) in empty:
+        with open(os.path.join(OUT, 'p', '%d_%d.json' % (px, py)), 'w', encoding='utf-8') as fh:
+            fh.write(blank)
+    print('Wrote', len(empty), 'empty packs (no roads) next to the', len(written), 'packs with roads', flush=True)
+
     total = sum(os.path.getsize(os.path.join(OUT, 'p', f)) for f in os.listdir(os.path.join(OUT, 'p')))
     index = {'v': 1, 'exits': 1, 'rail': 1, 'parking': 1, 'yield': 1, 'signals': 1, 'remground': 1, 'schools': nschools[0], 'built': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'r3t': R3T, 'pack': PACK,
-             'regions': [{'name': r['name'], 'bbox': r['bbox']} for r in cfg['regions']], 'packs': len(written)}
+             'regions': [{'name': r['name'], 'bbox': r['bbox']} for r in cfg['regions']], 'packs': len(written), 'empty': len(empty)}
     with open(os.path.join(OUT, 'index.json'), 'w') as fh:
         json.dump(index, fh, separators=(',', ':'))
     open(os.path.join(OUT, '.nojekyll'), 'w').close()
