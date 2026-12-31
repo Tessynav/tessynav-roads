@@ -1,6 +1,6 @@
-Road signs 2026-12-30
+Road signs 2026-12-31
 Rows read: 277665
-Poles kept: 33710 in 355 areas
+Poles kept: 33698 in 355 areas
 
 Signs kept by kind:
   s 17084
@@ -32,18 +32,18 @@ Status values (DESCRIPTION_REP):
   Archive 15944
   En conception 9713
 
-Mapillary: 594 areas; asked 0 now (0 answered, 0 failed), 0 still to ask; 3583 signs added
-  s 1647
-  v50 328
+Mapillary: 594 areas; asked 594 now (594 answered, 0 failed), 0 still to ask; 3571 signs added
+  s 1648
+  v50 327
   u 320
-  y 289
+  y 291
   e 286
-  v40 207
-  v30 197
+  v30 198
+  v40 194
   k 137
   v100 44
   v70 43
-  l 39
+  l 37
   r 16
   v90 10
   v60 6
