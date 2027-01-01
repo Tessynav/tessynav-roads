@@ -1,4 +1,4 @@
-Road signs 2026-12-31
+Road signs 2027-01-01
 Rows read: 277665
 Poles kept: 33698 in 355 areas
 
@@ -32,7 +32,7 @@ Status values (DESCRIPTION_REP):
   Archive 15944
   En conception 9713
 
-Mapillary: 594 areas; asked 594 now (594 answered, 0 failed), 0 still to ask; 3571 signs added
+Mapillary: 594 areas; asked 0 now (0 answered, 0 failed), 0 still to ask; 3571 signs added
   s 1648
   v50 327
   u 320
